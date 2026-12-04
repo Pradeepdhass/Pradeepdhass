@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 170 58" width="170" height="58" role="img" aria-label="Link — Portfolio">
+<title>Link — Portfolio</title>
+<style>
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-weight: 700;
+  font-style: normal;
+  src: url(data:font/woff;base64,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) format('woff');
+}
+@keyframes glowPulse { 0%,100%{opacity:0.62} 50%{opacity:1} }
+.btn-glow { animation: glowPulse 2.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .anim-only { display: none !important; }
+  .rm-show { opacity: 1 !important; transform: none !important; }
+}
+</style>
+<defs>
+<filter id="glow-portfolio" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="3.2" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect x="0.75" y="0.75" width="168.5" height="56.5" rx="14" fill="#0F1012" stroke="#26292E" stroke-width="1.5"/>
+<a href="https://pradeepdhassportfolio.netlify.app/" target="_blank"><g transform="translate(37.53,16.00) scale(0.83333)"><path d="m9.793 12.405 10.299 3.13c.347.106.561.053.775-.161l2.943-2.916a.616.616 0 0 0 0-.91l-2.943-2.915c-.214-.214-.428-.268-.776-.161l-10.298 3.13c-.428.133-.428.668 0 .802m-1.846 1.391L7.92 19.36c0 .562.107.855.374 1.123l3.29 3.316c.268.268.589.268.83 0l2.835-2.835c.268-.267.268-.562 0-.83l-6.607-6.606c-.294-.295-.695-.134-.695.267m0-3.585c-.027.402.401.562.696.268l6.607-6.607c.267-.268.267-.589 0-.83L12.415.18c-.24-.24-.562-.24-.83 0l-3.29 3.317c-.267.267-.374.481-.374.83zm-4.092 5.03c-.268.268-.562.268-.83 0L.19 12.405c-.267-.24-.267-.562 0-.83L3.025 8.74c.268-.267.562-.267.83 0l2.835 2.835c.267.268.267.589 0 .83z" fill="#F3EEE6"/></g><text x="66.53" y="32.00" font-family="'Bricolage Grotesque', sans-serif" font-weight="700" font-size="15.5" fill="#F3EEE6">Portfolio</text><rect class="btn-glow" x="24" y="48" width="122" height="3" rx="1.5" fill="#8FD694" filter="url(#glow-portfolio)"/></a>
+</svg>
