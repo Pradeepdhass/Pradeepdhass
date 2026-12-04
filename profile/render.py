@@ -984,55 +984,26 @@ def build_header_card(fonts: FontEngine, icons: dict[str, dict[str, str]], data:
     else:
         card.add(ring_el)
 
-    # 4) Circular avatar: ~450 sampled tiles assembling + cross-fading to real photo + scan sweep (14s loop)
-    av_small = ImageOps.fit(data["avatar_img"], (24, 24), method=Image.Resampling.LANCZOS)
+    # 4) Circular avatar: always-sharp photo with smooth glass sheen sweep & counter-rotating inner aperture ring
     av_full = ImageOps.fit(data["avatar_img"], (360, 360), method=Image.Resampling.LANCZOS)
     av_buf = io.BytesIO()
     av_full.save(av_buf, format="JPEG", quality=92)
     av_b64 = base64.b64encode(av_buf.getvalue()).decode("ascii")
 
     if not static:
-        rng = random.Random(450)
-        tile_step = (avatar_r * 2.0) / 24.0
-        x_start = cx - avatar_r
-        y_start = cy - avatar_r
-        tiles_svg = ['<g class="tiles-layer" clip-path="url(#av-clip)">']
-        tile_count = 0
-        for r_i in range(24):
-            for c_i in range(24):
-                # Keep ~450 tiles covering the circle
-                dist = math.hypot(c_i - 11.5, r_i - 11.5)
-                if dist > 12.0:
-                    continue
-                tile_count += 1
-                px_col = rgb_to_hex(*av_small.getpixel((c_i, r_i)))
-                tx = x_start + c_i * tile_step
-                ty = y_start + r_i * tile_step
-                # Outward scatter vector from center + slight swirl
-                ang = math.atan2(r_i - 11.5, c_i - 11.5) + rng.uniform(-0.5, 0.5)
-                mag = rng.uniform(55.0, 145.0)
-                dx = math.cos(ang) * mag
-                dy = math.sin(ang) * mag
-                rot = rng.uniform(-160.0, 160.0)
-                delay = (dist / 12.0) * 0.22 + rng.uniform(0.0, 0.16)
-                tiles_svg.append(
-                    f'<rect class="av-tile" x="{tx:.2f}" y="{ty:.2f}" '
-                    f'width="{tile_step + 0.6:.2f}" height="{tile_step + 0.6:.2f}" fill="{px_col}" '
-                    f'style="--dx:{dx:.1f}px;--dy:{dy:.1f}px;--r:{rot:.0f}deg;--d:{delay:.2f}s"/>'
-                )
-        tiles_svg.append("</g>")
-        card.add("\n".join(tiles_svg))
-
-        # Real photo cross-fade + light scan sweep
         card.add(
             f'<g clip-path="url(#av-clip)">'
-            f'<image class="av-photo rm-show" x="{cx - avatar_r:.1f}" y="{cy - avatar_r:.1f}" '
+            f'<g class="av-breathe">'
+            f'<image x="{cx - avatar_r:.1f}" y="{cy - avatar_r:.1f}" '
             f'width="{avatar_r * 2:.1f}" height="{avatar_r * 2:.1f}" '
             f'href="data:image/jpeg;base64,{av_b64}" preserveAspectRatio="xMidYMid slice"/>'
+            f'</g>'
             f'<g class="av-scan anim-only">'
             f'<rect x="{cx - avatar_r - 80:.1f}" y="{cy - avatar_r:.1f}" '
-            f'width="72" height="{avatar_r * 2:.1f}" fill="url(#scan-grad)" transform="skewX(-18)"/>'
+            f'width="68" height="{avatar_r * 2:.1f}" fill="url(#scan-grad)" transform="skewX(-18)"/>'
             f'</g></g>'
+            f'<circle class="inner-arc" cx="{cx}" cy="{cy}" r="{avatar_r + 5.5}" fill="none" '
+            f'stroke="{BUTTER}" stroke-opacity="0.45" stroke-width="1.6" stroke-dasharray="16 12 4 12"/>'
         )
     else:
         card.add(
@@ -1188,32 +1159,21 @@ def build_header_card(fonts: FontEngine, icons: dict[str, dict[str, str]], data:
             f"@keyframes orbitCounter {{ from {{ transform: rotate(0deg); }} to {{ transform: rotate(-360deg); }} }}\n"
             f"@keyframes hbarPulse {{ 0%,100%{{opacity:0.78}} 50%{{opacity:1}} }}\n"
             f"@keyframes statusPing {{ 0%{{transform:scale(1);opacity:0.7}} 70%,100%{{transform:scale(2.5);opacity:0}} }}\n"
-            f"@keyframes tileAssemble {{\n"
-            f"  0%, 66% {{ opacity: 0; transform: translate(0px, 0px) rotate(0deg) scale(1); }}\n"
-            f"  70% {{ opacity: 1; transform: translate(0px, 0px) rotate(0deg) scale(1); }}\n"
-            f"  78% {{ opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--r)) scale(0.25); }}\n"
-            f"  89%, 94% {{ opacity: 1; transform: translate(0px, 0px) rotate(0deg) scale(1); }}\n"
-            f"  98%, 100% {{ opacity: 0; transform: translate(0px, 0px) rotate(0deg) scale(1); }}\n"
-            f"}}\n"
-            f"@keyframes photoFade {{\n"
-            f"  0%, 68% {{ opacity: 1; }}\n"
-            f"  73%, 91% {{ opacity: 0; }}\n"
-            f"  96%, 100% {{ opacity: 1; }}\n"
-            f"}}\n"
+            f"@keyframes avBreathe {{ 0%,100%{{transform:scale(1)}} 50%{{transform:scale(1.025)}} }}\n"
             f"@keyframes scanSweep {{\n"
-            f"  0%, 6% {{ transform: translateX(0px); opacity: 0; }}\n"
-            f"  9% {{ opacity: 1; }}\n"
-            f"  20% {{ transform: translateX(300px); opacity: 0.85; }}\n"
-            f"  23%, 100% {{ transform: translateX(300px); opacity: 0; }}\n"
+            f"  0%, 52% {{ transform: translateX(0px); opacity: 0; }}\n"
+            f"  58% {{ opacity: 1; }}\n"
+            f"  76% {{ transform: translateX(300px); opacity: 0.9; }}\n"
+            f"  82%, 100% {{ transform: translateX(300px); opacity: 0; }}\n"
             f"}}\n"
             f".orbit-ring {{ transform-origin: {cx}px {cy}px; animation: orbitSpin 36s linear infinite; }}\n"
             f".orbit-counter {{ transform-box: fill-box; transform-origin: center; animation: orbitCounter 36s linear infinite; }}\n"
             f".spin-ring-g {{ transform-origin: {cx}px {cy}px; animation: orbitSpin 9s linear infinite; }}\n"
+            f".inner-arc {{ transform-origin: {cx}px {cy}px; animation: orbitCounter 18s linear infinite; }}\n"
             f".hbar {{ animation: hbarPulse 2.8s ease-in-out infinite; }}\n"
             f".status-ping {{ transform-box: fill-box; transform-origin: center; animation: statusPing 2.2s ease-out infinite; }}\n"
-            f".av-tile {{ transform-box: fill-box; transform-origin: center; animation: tileAssemble 14s cubic-bezier(0.22,1,0.36,1) infinite; animation-delay: var(--d); }}\n"
-            f".av-photo {{ animation: photoFade 14s ease-in-out infinite; }}\n"
-            f".av-scan {{ animation: scanSweep 14s ease-in-out infinite; }}"
+            f".av-breathe {{ transform-origin: {cx}px {cy}px; animation: avBreathe 5.5s ease-in-out infinite; }}\n"
+            f".av-scan {{ animation: scanSweep 6.5s ease-in-out infinite; }}"
         )
 
     return card.render()
