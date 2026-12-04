@@ -898,9 +898,9 @@ def build_header_card(fonts: FontEngine, icons: dict[str, dict[str, str]], data:
     card.add_def(
         '<linearGradient id="scan-grad" x1="0%" y1="0%" x2="100%" y2="0%">'
         '<stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>'
-        '<stop offset="45%" stop-color="#FFD45C" stop-opacity="0.25"/>'
-        '<stop offset="52%" stop-color="#FFFFFF" stop-opacity="0.72"/>'
-        '<stop offset="59%" stop-color="#FF8A3D" stop-opacity="0.25"/>'
+        '<stop offset="45%" stop-color="#FFD45C" stop-opacity="0.18"/>'
+        '<stop offset="52%" stop-color="#FFFFFF" stop-opacity="0.46"/>'
+        '<stop offset="59%" stop-color="#FF8A3D" stop-opacity="0.18"/>'
         '<stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>'
         "</linearGradient>"
     )
@@ -986,9 +986,9 @@ def build_header_card(fonts: FontEngine, icons: dict[str, dict[str, str]], data:
 
     # 4) Circular avatar: ~450 sampled tiles assembling + cross-fading to real photo + scan sweep (14s loop)
     av_small = ImageOps.fit(data["avatar_img"], (24, 24), method=Image.Resampling.LANCZOS)
-    av_full = ImageOps.fit(data["avatar_img"], (240, 240), method=Image.Resampling.LANCZOS)
+    av_full = ImageOps.fit(data["avatar_img"], (360, 360), method=Image.Resampling.LANCZOS)
     av_buf = io.BytesIO()
-    av_full.save(av_buf, format="JPEG", quality=86)
+    av_full.save(av_buf, format="JPEG", quality=92)
     av_b64 = base64.b64encode(av_buf.getvalue()).decode("ascii")
 
     if not static:
@@ -1014,7 +1014,7 @@ def build_header_card(fonts: FontEngine, icons: dict[str, dict[str, str]], data:
                 dx = math.cos(ang) * mag
                 dy = math.sin(ang) * mag
                 rot = rng.uniform(-160.0, 160.0)
-                delay = (dist / 12.0) * 0.45 + rng.uniform(0.0, 0.35)
+                delay = (dist / 12.0) * 0.22 + rng.uniform(0.0, 0.16)
                 tiles_svg.append(
                     f'<rect class="av-tile" x="{tx:.2f}" y="{ty:.2f}" '
                     f'width="{tile_step + 0.6:.2f}" height="{tile_step + 0.6:.2f}" fill="{px_col}" '
@@ -1161,15 +1161,13 @@ def build_header_card(fonts: FontEngine, icons: dict[str, dict[str, str]], data:
         fitted = fonts.truncate(txt, "Bricolage Grotesque", 500, 15.0, 1234.0 - (rx + 26.0))
         card.draw_text(rx + 26.0, iy, fitted, "Bricolage Grotesque", 500, 15.0, TEXT, opacity=0.92)
 
-    # 4 Stat Pills at bottom right
+    # Stat Pills at bottom right (Repos & Yearly Contribs)
     stat_items = [
-        ("FOLLOWERS", fmt_num(data["followers"]), TANGERINE),
-        ("STARS", fmt_num(data["stars"]), BUTTER),
-        ("REPOS", fmt_num(data["repos"]), SAGE),
-        ("YEARLY CONTRIBS", fmt_num(data["streaks"]["total"]), BLUSH),
+        ("REPOS", fmt_num(data["repos"]), TANGERINE),
+        ("YEARLY CONTRIBS", fmt_num(data["streaks"]["total"]), SAGE),
     ]
-    pill_w = 178.0
-    pill_gap = 16.0
+    pill_w = 240.0
+    pill_gap = 18.0
     py = 336.0
     for idx, (label, val, col) in enumerate(stat_items):
         px = rx + idx * (pill_w + pill_gap)
@@ -1181,7 +1179,7 @@ def build_header_card(fonts: FontEngine, icons: dict[str, dict[str, str]], data:
         card.draw_text(px + 26, py + 31, val, "Bricolage Grotesque", 800, 22, TEXT)
         card.draw_text(px + 26, py + 49, label, "Fragment Mono", 400, 10.2, MUTED, letter_spacing=0.6)
 
-    if data["is_sample_stats"] or data["is_sample_calendar"]:
+    if data["is_sample_calendar"]:
         card.sample_pill(1248, 26, "SAMPLE STATS")
 
     if not static:
@@ -1191,22 +1189,22 @@ def build_header_card(fonts: FontEngine, icons: dict[str, dict[str, str]], data:
             f"@keyframes hbarPulse {{ 0%,100%{{opacity:0.78}} 50%{{opacity:1}} }}\n"
             f"@keyframes statusPing {{ 0%{{transform:scale(1);opacity:0.7}} 70%,100%{{transform:scale(2.5);opacity:0}} }}\n"
             f"@keyframes tileAssemble {{\n"
-            f"  0%, 3% {{ opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--r)) scale(0.2); }}\n"
-            f"  20%, 34% {{ opacity: 1; transform: translate(0px, 0px) rotate(0deg) scale(1); }}\n"
-            f"  40%, 82% {{ opacity: 0; transform: translate(0px, 0px) rotate(0deg) scale(1); }}\n"
-            f"  86% {{ opacity: 1; transform: translate(0px, 0px) rotate(0deg) scale(1); }}\n"
-            f"  97%, 100% {{ opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--r)) scale(0.2); }}\n"
+            f"  0%, 66% {{ opacity: 0; transform: translate(0px, 0px) rotate(0deg) scale(1); }}\n"
+            f"  70% {{ opacity: 1; transform: translate(0px, 0px) rotate(0deg) scale(1); }}\n"
+            f"  78% {{ opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--r)) scale(0.25); }}\n"
+            f"  89%, 94% {{ opacity: 1; transform: translate(0px, 0px) rotate(0deg) scale(1); }}\n"
+            f"  98%, 100% {{ opacity: 0; transform: translate(0px, 0px) rotate(0deg) scale(1); }}\n"
             f"}}\n"
             f"@keyframes photoFade {{\n"
-            f"  0%, 28% {{ opacity: 0; }}\n"
-            f"  37%, 81% {{ opacity: 1; }}\n"
-            f"  87%, 100% {{ opacity: 0; }}\n"
+            f"  0%, 68% {{ opacity: 1; }}\n"
+            f"  73%, 91% {{ opacity: 0; }}\n"
+            f"  96%, 100% {{ opacity: 1; }}\n"
             f"}}\n"
             f"@keyframes scanSweep {{\n"
-            f"  0%, 40% {{ transform: translateX(0px); opacity: 0; }}\n"
-            f"  43% {{ opacity: 1; }}\n"
-            f"  58% {{ transform: translateX(300px); opacity: 0.9; }}\n"
-            f"  61%, 100% {{ transform: translateX(300px); opacity: 0; }}\n"
+            f"  0%, 6% {{ transform: translateX(0px); opacity: 0; }}\n"
+            f"  9% {{ opacity: 1; }}\n"
+            f"  20% {{ transform: translateX(300px); opacity: 0.85; }}\n"
+            f"  23%, 100% {{ transform: translateX(300px); opacity: 0; }}\n"
             f"}}\n"
             f".orbit-ring {{ transform-origin: {cx}px {cy}px; animation: orbitSpin 36s linear infinite; }}\n"
             f".orbit-counter {{ transform-box: fill-box; transform-origin: center; animation: orbitCounter 36s linear infinite; }}\n"

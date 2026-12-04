@@ -11,9 +11,6 @@
   <img src="profile/cards/03-tech-stack.svg" width="100%" alt="Tech Stack — 36 Tools in 3D Orbit" />
 </p>
 
-<p align="center">
-  <img src="profile/cards/09-achievements.svg" width="100%" alt="GitHub Achievements" />
-</p>
 
 
 <p align="center">
